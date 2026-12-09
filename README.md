@@ -3,6 +3,7 @@
 **Consciousness Frequency** သည် ဒေါက်တာ ဒေးဗစ် အာ. ဟော်ကင်းစ် (Dr. David R. Hawkins) ၏ နာမည်ကျော် **"သတိအဆင့်မြေပုံ (Map of Consciousness)"** သီအိုရီကို အခြေခံ၍ ဖန်တီးထားသော အပြန်အလှန်တုံ့ပြန်နိုင်သည့် 3D ဝဘ်အပလီကေးရှင်း (Interactive 3D Visualization) ဖြစ်ပါသည်။
 
 ---
+# Here is URL link -> https://consciousness-frequency.pages.dev/
 
 ## 🧠 အပလီကေးရှင်း၏ အခြေခံသဘောတရား (Core Concept)
 

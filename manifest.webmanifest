@@ -1,0 +1,30 @@
+{
+ "name": "သတိအဆင့်များနှင့် စွမ်းအင်တုန်ခါမှု",
+ "short_name": "သတိအဆင့်",
+ "description": "Map of Consciousness 3D",
+ "lang": "my",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#070913",
+ "theme_color": "#070913",
+ "icons": [
+  {
+   "src": "icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

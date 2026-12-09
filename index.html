@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="utf-8">
+<title>သတိအဆင့်များနှင့် စွမ်းအင်တုန်ခါမှု</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070913"><link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="သတိအဆင့်"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;600;700&family=Padauk:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#070913;--ink:#eef0ff;--muted:#a9aed6;--glass:rgba(16,20,48,.52);--line:rgba(255,255,255,.14);--ac:#ff5a3c;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);overflow:hidden;
+font-family:'Noto Sans Myanmar','Padauk','Myanmar Text',system-ui,sans-serif;line-height:1.7}
+canvas{touch-action:none;position:fixed;inset:0;width:100%;height:100%;display:block}
+header{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:0;right:0;text-align:center;pointer-events:none;padding:0 14px}
+h1{margin:0;font-size:clamp(17px,3.4vw,28px);font-weight:700;text-shadow:0 0 18px var(--ac);transition:text-shadow 1s}
+header p{margin:2px 0 0;font-size:clamp(11px,2vw,14px);color:var(--muted)}
+#panel{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 10px);
+width:min(980px,calc(100% - 20px));background:var(--glass);border:1px solid var(--line);border-radius:20px;
+backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);padding:10px 14px 14px;box-shadow:0 0 40px rgba(0,0,0,.45)}
+#fold{display:block;margin:0 auto 4px;background:none;border:0;color:var(--muted);font:inherit;font-size:12px;cursor:pointer;padding:0 10px}
+#body{display:grid;gap:14px;max-height:46vh;overflow:auto}
+@media(min-width:820px){#body{grid-template-columns:1.1fr 1fr;max-height:none}}
+.card .row{display:flex;align-items:baseline;gap:12px}
+#num{font-size:44px;font-weight:700;line-height:1.2;color:var(--ac);text-shadow:0 0 16px var(--ac);transition:color .8s}
+#lvl{font-weight:700;font-size:16px}
+#sub{color:var(--ac);font-size:14px;margin:0;transition:color .8s}
+.card p{margin:4px 0;font-size:13.5px}
+#status{min-height:1.8em;color:#fff;font-weight:600;transition:opacity .6s}
+.note{color:var(--muted);font-size:12px!important;border-top:1px solid var(--line);padding-top:6px}
+#presets{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+button.pre{background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:6px 2px;font:inherit;font-size:11.5px;line-height:1.4;cursor:pointer;border-bottom:3px solid var(--c)}
+button.pre.on{background:rgba(255,255,255,.18);box-shadow:0 0 14px var(--c)}
+input[type=range]{width:100%;margin:12px 0 0;accent-color:var(--ac)}
+.ends{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+button.act{border:1px solid var(--line);color:var(--ink);background:rgba(255,255,255,.07);border-radius:14px;padding:9px 12px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+button.act:hover,button.pre:hover{background:rgba(255,255,255,.16)}
+button:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#trig{grid-column:1/-1;border-color:rgba(255,90,60,.6)}#info{border-color:rgba(200,180,255,.6)}#med{border-color:rgba(255,150,200,.6)}#snd{border-color:rgba(130,200,255,.6)}
+.folded #body{display:none}
+#panel{transition:opacity .9s}body.intro #panel{opacity:0;pointer-events:none}
+#intro{position:fixed;inset:0;z-index:20;display:flex;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px calc(env(safe-area-inset-bottom,0px) + 16px);background:rgba(7,9,19,.5);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);transition:opacity .9s,visibility 0s}
+#intro.hide{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .9s,visibility 0s .9s}
+.wrap{display:grid;gap:18px;max-width:1000px;width:100%;margin:auto}
+@media(min-width:820px){.wrap{grid-template-columns:1fr 1.15fr;align-items:center}}
+.g2{background:var(--glass);border:1px solid var(--line);border-radius:22px;padding:24px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 0 50px rgba(0,0,0,.4)}
+#intro h2{margin:0 0 6px;font-size:clamp(22px,4.2vw,34px);line-height:1.5;text-shadow:0 0 22px rgba(190,150,255,.7)}
+#intro h2 small{display:block;font-size:.5em;font-weight:400;color:var(--muted)}
+#intro h3{margin:0 0 8px;font-size:17px;line-height:1.6}
+#intro p{margin:8px 0 18px;color:var(--muted);font-size:15px}
+#intro ul{margin:0;padding-left:18px;font-size:14px}#intro li{margin:9px 0}#intro li b{color:#fff}
+#intro .note{margin:10px 0 0;font-style:italic}
+#go{font:inherit;font-size:19px;font-weight:700;color:#fff;cursor:pointer;padding:12px 34px;border-radius:999px;border:1px solid rgba(255,255,255,.45);background:linear-gradient(135deg,rgba(255,150,200,.4),rgba(140,120,255,.4));box-shadow:0 0 26px rgba(190,150,255,.65);animation:glw 2.8s ease-in-out infinite}
+@keyframes glw{50%{box-shadow:0 0 44px rgba(220,180,255,.95)}}
+@media(prefers-reduced-motion:reduce){#go{animation:none}}
+#panel{background:linear-gradient(180deg,rgba(30,34,78,.5),rgba(10,13,34,.58));box-shadow:0 0 40px rgba(0,0,0,.45),0 0 70px -24px var(--ac)}
+.mon{display:grid;grid-template-columns:1fr 112px;gap:10px;align-items:center;margin:8px 0}
+#scope{position:static;inset:auto;width:100%;height:64px;border-radius:12px;background:rgba(0,0,0,.32);border:1px solid var(--line)}
+.mt label{display:block;font-size:11px;line-height:1.5;color:var(--muted)}
+.mt b{display:block;height:5px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden;margin-bottom:3px}
+.mt i{display:block;height:100%;width:0;border-radius:3px;background:linear-gradient(90deg,var(--ac),#fff);box-shadow:0 0 8px var(--ac);transition:width .25s}
+input[type=range]{-webkit-appearance:none;appearance:none;height:8px;border-radius:6px;outline:none;background:linear-gradient(90deg,#ff3b2f 0%,#ff7a2a 9%,#ffb52e 16%,#19d19a 28%,#25c7d9 40%,#ff8fb8 51%,#b69cff 70%,#fff2b8 100%)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;border:4px solid var(--ac);box-shadow:0 0 16px var(--ac);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:4px solid var(--ac);box-shadow:0 0 16px var(--ac);cursor:pointer}
+.ticks{position:relative;height:18px;margin-top:2px;font-size:10px;color:var(--muted)}.ticks span{position:absolute;transform:translateX(-50%)}
+button.pre b{display:block;font-size:15px}button.pre{transition:.2s}
+button.act{transition:.2s}button.act:active{transform:scale(.97)}
+.act.on{background:rgba(255,255,255,.2);border-color:var(--ac);box-shadow:0 0 16px var(--ac)}
+
+#top,#acts{position:fixed;z-index:5;transition:opacity .9s}
+#top{left:14px;top:calc(env(safe-area-inset-top,0px) + 14px);width:min(430px,calc(100% - 28px));padding:14px 18px;border:1px solid var(--line);border-radius:20px;
+background:linear-gradient(180deg,rgba(30,34,78,.5),rgba(10,13,34,.58));backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 0 40px rgba(0,0,0,.45),0 0 70px -24px var(--ac)}
+.ttl{font-size:12px;color:var(--muted);margin-bottom:2px}
+#sub{display:inline-block;padding:0 12px;border:1px solid var(--ac);border-radius:999px;background:rgba(255,255,255,.05)}
+#acts{right:14px;top:calc(env(safe-area-inset-top,0px) + 14px);display:flex;gap:8px;padding:10px;border:1px solid var(--line);border-radius:20px;background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+#trig{grid-column:auto}
+body.intro #top,body.intro #acts{opacity:0;pointer-events:none}
+#panel{width:min(780px,calc(100% - 20px))}#body{display:block;max-height:none}
+@media(max-width:819px){
+#acts{left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 8px);padding:6px;gap:5px}
+button.act{flex:1;padding:5px 4px;font-size:11px;line-height:1.35;border-radius:12px}
+#top{left:10px;top:calc(env(safe-area-inset-top,0px) + 76px);width:calc(100% - 20px);padding:8px 14px}
+#num{font-size:34px}
+}
+
+#top{width:min(360px,calc(100% - 28px));padding:10px 16px;cursor:pointer}
+#top:not(.open) #desc,#top:not(.open) .mon{display:none}
+.ttl::after{content:"▾";float:right}#top.open .ttl::after{content:"▴"}
+#num{font-size:40px}#lvl{font-size:15px}#sub{font-size:12.5px;margin-top:2px}
+#status{position:absolute;left:0;right:0;bottom:calc(100% + 8px);width:fit-content;max-width:min(560px,100%);margin:0 auto;padding:8px 14px;text-align:center;font-size:13px;border:1px solid var(--line);border-radius:14px;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);opacity:0;pointer-events:none;min-height:0}
+</style>
+</head>
+<body class="intro">
+<canvas id="c"></canvas>
+<section id="top"><div class="card"><div class="ttl">ဒေးဗစ် အာ. ဟော်ကင်းစ် · သတိအဆင့်မြေပုံ</div>
+<div class="row"><div id="num">၇၀</div><div><div id="lvl"></div><p id="sub"></p></div></div>
+<div class="mon"><canvas id="scope" width="300" height="64"></canvas><div class="mt"><label>တည်ငြိမ်မှု<b><i id="m1"></i></b></label><label>တုန်ခါမှု<b><i id="m2"></i></b></label><label>အလင်း<b><i id="m3"></i></b></label></div></div>
+<p id="desc"></p></div></section>
+<section id="acts" class="acts">
+<button class="act" id="trig">⚡ ပြင်ပရိုက်ခတ်မှု စမ်းသပ်ရန်</button>
+<button class="act" id="med">🧘 မေတ္တာပွားများရန်</button>
+<button class="act" id="snd">🔊 အသံလှိုင်း ဖွင့်ရန်</button>
+<button class="act" id="info">ℹ️ အချက်အလက်</button>
+</section>
+<section id="panel"><p id="status" role="status"></p><button id="fold">▾ ဘောင်ခေါက်ရန်</button><div id="body"><div class="ctl">
+<div id="presets"></div>
+<input type="range" id="sl" min="20" max="1000" value="70" aria-label="သတိအဆင့် စကေး">
+<div class="ticks"><span style="left:5%">၇၀</span><span style="left:13%">၁၅၀</span><span style="left:23.5%">၂၅၀</span><span style="left:51%">၅၂၀</span><span style="left:85%">၈၅၀</span></div>
+<div class="ends"><span>၂၀ · အနိမ့်ဆုံး</span><span>၁၀၀၀ · အမြင့်ဆုံး</span></div>
+</div>
+</div>
+</section>
+<section id="intro" role="dialog" aria-label="ကြိုဆိုမျက်နှာပြင်"><div class="wrap">
+<div class="g2"><h2>စိတ်စွမ်းအင် တုန်ခါမှု ပြခန်း<small>(Energy Frequency Simulator)</small></h2>
+<p>အနိမ့်ဆုံး ကြောက်ရွံ့မှုအဆင့်မှ အမြင့်ဆုံး မေတ္တာနှင့် ဉာဏ်အလင်းပွင့်ခြင်းအဆင့်အထိ စိတ်အခြေအနေ ပြောင်းလဲပုံကို လက်တွေ့စမ်းသပ်ကြည့်ပါ။</p>
+<button id="go">▶ စတင်မည်</button></div>
+<div class="g2"><h3>Energy Frequency (စိတ်စွမ်းအင် လှိုင်းနှုန်း) ဆိုတာ ဘာလဲ?</h3><ul>
+<li><b>စိတ်ခံစားချက်နှင့် တုန်ခါမှု:</b> လူသားတစ်ဦးချင်းစီရဲ့ အတွေး၊ စိတ်ခံစားချက်နဲ့ အသိဉာဏ်အဆင့်အတန်းအလိုက် ဖြစ်ပေါ်နေတဲ့ စိတ်စွမ်းအင် အနိမ့်အမြင့်ကို နားလည်လွယ်အောင် ဂဏန်းစကေး (၂၀ မှ ၁၀၀၀) ဖြင့် တင်စားဖော်ပြခြင်း ဖြစ်ပါတယ်။</li>
+<li><b>အနိမ့်ပိုင်းအဆင့် (၂၀ – ၁၇၅):</b> ကြောက်ရွံ့မှု၊ လောဘ၊ ဒေါသနှင့် အချစ်အမုန်း အစွဲအလမ်းများ လွှမ်းမိုးနေချိန်တွင် စိတ်စွမ်းအင်သည် ပူလောင်ပြီး တုန်ခါမှု ကြမ်းတမ်းနေတတ်ပါသည်။</li>
+<li><b>အမြင့်ပိုင်းအဆင့် (၅၀၀ – ၁၀၀၀):</b> တရားဘာဝနာ ပွားများခြင်း၊ သတိပဋ္ဌာန်နှင့် မေတ္တာထားနိုင်ခြင်းတို့ကြောင့် စိတ်စွမ်းအင်သည် အေးချမ်းတည်ငြိမ်ပြီး ဘေးပတ်ဝန်းကျင်ကိုပါ အေးချမ်းမှု ကူးစက်စေနိုင်ပါသည်။</li></ul>
+<p class="note">(မှတ်ချက် - ဤကိန်းဂဏန်းများသည် ရူပဗေဒဆိုင်ရာ Hertz ကြိမ်နှုန်းအမှန်များ မဟုတ်ဘဲ စိတ်ပိုင်းဆိုင်ရာ အဆင့်အတန်းကို ပုံဖော်ထားခြင်းသာ ဖြစ်ပါသည်။)</p></div>
+</div></section>
+<script src="libs/three.min.js"></script>
+<script src="libs/OrbitControls.js"></script>
+<script src="model.js"></script>
+<script>
+const $=s=>document.querySelector(s),MY='၀၁၂၃၄၅၆၇၈၉',my=n=>String(n).replace(/\d/g,d=>MY[d]);
+const L=[
+{short:'ကြောက်ရွံ့မှု',def:70,name:'အဆင့် ၁ - အနိမ့်ဆုံးအဆင့်',sub:'ကြောက်ရွံ့မှုနှင့် အသက်ရှင်ရပ်တည်ရေး',
+ desc:'စိတ်သည် ကျုံ့ကျုံ့သွားပြီး ကြောက်ရွံ့မှု၊ ရှက်မှု၊ အပြစ်ရှိသလို ခံစားမှုတို့ဖြင့် အသက်ရှင်ရပ်တည်ရေးကိုသာ အာရုံစိုက်နေသည်။ စွမ်းအင်လှိုင်းများ ဆူပွက်ပြီး ထိတ်လန့်ဖွယ် ကြမ်းတမ်းနေသည်။',
+ c1:[0,90,52],c2:[18,95,38],p:{chaos:1,sharp:1,amp:.10,freq:9,speed:3,rad:.38,mand:0,aura:0,dual:0}},
+{short:'လောဘ ဒေါသ',def:150,name:'အဆင့် ၂ - သာမန်လူသားအဆင့်',sub:'အချစ်အမုန်း၊ လောဘ၊ ဒေါသ',
+ desc:'လိုချင်တပ်မက်မှု၊ ဒေါသ၊ မာနတို့ကြောင့် ဆွဲအားနှင့် တွန်းအား ပြိုင်ဆိုင်နေသည်။ ချစ်သည်ဟု ထင်ရာမှ မုန်းသည်သို့ လှည့်ပြောင်းတတ်ပြီး စိတ်လှိုင်းများ မငြိမ်သက်ပါ။',
+ c1:[36,95,56],c2:[14,92,50],p:{chaos:.55,sharp:.4,amp:.15,freq:5,speed:1.8,rad:.62,mand:0,aura:.05,dual:1}},
+{short:'ရဲရင့်မှု',def:250,name:'အဆင့် ၃ - အပြောင်းအလဲအဆင့်',sub:'ရဲရင့်မှုနှင့် စိတ်တည်ငြိမ်မှု',
+ desc:'ရဲရင့်မှုဖြင့် အပြောင်းအလဲ စတင်ပြီး ကြားနေခြင်း၊ လက်ခံခြင်းတို့ဖြင့် ဘဝကို ပိုမိုလွတ်လပ်စွာ ရင်ဆိုင်နိုင်လာသည်။ စွမ်းအင်လှိုင်းများ ညီညွတ်စွာ စီးဆင်းလာသည်။',
+ c1:[158,80,50],c2:[184,75,46],p:{chaos:.06,sharp:0,amp:.12,freq:3,speed:1,rad:.82,mand:.12,aura:.2,dual:0}},
+{short:'မေတ္တာ',def:520,name:'အဆင့် ၄ - တရားကျင့်ကြံသူအဆင့်',sub:'အကြွင်းမဲ့ မေတ္တာနှင့် ကရုဏာ',
+ desc:'အကြောင်းမရှိဘဲ ချစ်ခင်ကရုဏာ ထားနိုင်သည့် နွေးထွေးသော နှလုံးသားအခြေအနေ။ ပြင်ပအခြေအနေကြောင့် မတုန်လှုပ်ဘဲ အားလုံးကို မေတ္တာဖြင့် ကြည့်နိုင်သည်။',
+ c1:[340,85,74],c2:[186,85,70],p:{chaos:0,sharp:0,amp:.10,freq:2.2,speed:.7,rad:1,mand:1,aura:.5,dual:0}},
+{short:'ဉာဏ်အလင်း',def:850,name:'အဆင့် ၅ - အမြင့်ဆုံးအဆင့်',sub:'ဉာဏ်အလင်းပွင့်ခြင်းနှင့် ငြိမ်းချမ်းခြင်း',
+ desc:'ကိုယ်ပိုင်ဟု ခံယူမှု ပျောက်ကွယ်ပြီး စစ်မှန်သော အလင်းရောင်နှင့် ငြိမ်းချမ်းမှုတစ်ခုတည်း ဖြစ်သွားသည့် အခြေအနေ။ ပြောင်းလဲမှုအားလုံးကြားတွင်ပင် အသိတရား ငြိမ်သက်နေသည်။',
+ c1:[270,75,88],c2:[44,95,68],p:{chaos:0,sharp:0,amp:.07,freq:1.5,speed:.45,rad:1.15,mand:.6,aura:1,dual:0}}];
+const levelOf=s=>s<=112?0:s<=187?1:s<=425?2:s<=570?3:4;
+const cv=$('#c'),sl=$('#sl');
+let W,H;var domeS=1;
+// state
+let scale=520,tgt=520,rate=1,time=0,last=0,shock=0,meditating=false,holding=false,curLv=-1,lastNum=-1,stTimer;
+const cur={};const flat=l=>({...l.p,h1:l.c1[0],s1:l.c1[1],l1:l.c1[2],h2:l.c2[0],s2:l.c2[1],l2:l.c2[2]});
+Object.assign(cur,flat(L[0]));
+// UI
+const pre=$('#presets');
+L.forEach((l,i)=>{const b=document.createElement('button');b.className='pre';b.innerHTML='<b>'+my(l.def)+'</b>'+l.short;
+b.style.setProperty('--c',`hsl(${l.c1[0]} ${l.c1[1]}% ${l.c1[2]}%)`);
+b.onclick=()=>{meditating=false;resetMed();tgt=l.def;rate=2.5};pre.appendChild(b)});
+sl.addEventListener('input',()=>{scale=tgt=+sl.value;meditating=false;resetMed()});
+sl.addEventListener('pointerdown',()=>holding=true);addEventListener('pointerup',()=>holding=false);
+$('#top').onclick=()=>$('#top').classList.toggle('open');
+$('#fold').onclick=()=>{const f=$('#panel').classList.toggle('folded');$('#fold').textContent=f?'▴ ဘောင်ဖွင့်ရန်':'▾ ဘောင်ခေါက်ရန်'};
+function say(t){const s=$('#status');s.textContent=t;s.style.opacity=1;clearTimeout(stTimer);stTimer=setTimeout(()=>s.style.opacity=0,6000)}
+function resetMed(){$('#med').textContent='🧘 မေတ္တာပွားများရန်'}
+$('#trig').onclick=()=>{shock=1;say(scale<200?'ပြင်ပရိုက်ခတ်မှုကြောင့် စွမ်းအင်ကွင်း ကွဲအက်ပြီး ဒေါသနှင့် ကြောက်ရွံ့မှုဖြင့် တုံ့ပြန်နေသည်။':scale<500?'တုန်လှုပ်သွားသော်လည်း တဖြည်းဖြည်း ပြန်လည်ငြိမ်သက်လာသည်။':'လှိုင်းကို ညင်သာစွာ စုပ်ယူပြီး ကရုဏာဖြင့် တုံ့ပြန်နေသည်။ ပုံစံမပျက်ပါ။');if(audioOn)hit()};
+$('#med').onclick=()=>{if(scale>=1000){say('အမြင့်ဆုံးအဆင့်သို့ ရောက်ပြီးဖြစ်သည်။');return}meditating=true;tgt=Math.min(1000,scale+90);rate=.55;$('#med').textContent='🧘 မေတ္တာပွားနေသည်…';say('အသက်ကို ဖြည်းဖြည်းရှူထုတ်ရှူသွင်းပြီး မေတ္တာပို့ပါ။ စကေး တဖြည်းဖြည်း မြင့်တက်နေသည်။')};
+function setLevel(lv){curLv=lv;const l=L[lv];$('#lvl').textContent=l.name;$('#sub').textContent=l.sub;$('#desc').textContent=l.desc;
+const ac=`hsl(${l.c1[0]} ${l.c1[1]}% ${Math.max(l.c1[2],58)}%)`;document.documentElement.style.setProperty('--ac',ac);
+pre.childNodes.forEach((b,i)=>b.classList.toggle('on',i===lv))}
+// audio
+let AC,master,filt,trem,lfo,lfoG,oscs=[],gains=[],bowlT,audioOn=false,lastAud=0;
+function initAudio(){AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=0;
+filt=AC.createBiquadFilter();filt.type='lowpass';filt.Q.value=.7;trem=AC.createGain();trem.gain.value=.75;
+filt.connect(trem);trem.connect(master);master.connect(AC.destination);
+[['sine',1],['sine',1.5],['sine',2],['sawtooth',1.06]].forEach(([ty,m])=>{const o=AC.createOscillator(),gn=AC.createGain();o.type=ty;o.connect(gn);gn.connect(filt);o.start();oscs.push([o,m]);gains.push(gn)});
+lfo=AC.createOscillator();lfoG=AC.createGain();lfo.connect(lfoG);lfoG.connect(trem.gain);lfo.start()}
+const f0=()=>65*Math.pow(2,(scale-20)/980*1.5);
+function updAudio(){if(!AC)return;const t=(scale-20)/980,n=AC.currentTime;
+oscs.forEach(([o,m])=>o.frequency.setTargetAtTime(f0()*m,n,.3));
+[.35,.05+.3*t,.02+.22*t,.16*(1-t)*(1-t)].forEach((v,i)=>gains[i].gain.setTargetAtTime(v,n,.4));
+filt.frequency.setTargetAtTime(220+t*2600,n,.4);lfo.frequency.setTargetAtTime(.15+(1-t)*6,n,.4);lfoG.gain.setTargetAtTime(.05+.4*(1-t)*(1-t),n,.4)}
+function bowl(){if(!audioOn)return;const t=(scale-20)/980;
+if(t>.35){const n=AC.currentTime,f=f0()*4;[1,2.76,5.4].forEach((m,i)=>{const o=AC.createOscillator(),gn=AC.createGain();o.frequency.value=f*m;
+gn.gain.setValueAtTime(0,n);gn.gain.linearRampToValueAtTime(.07*t/(i+1),n+.03);gn.gain.exponentialRampToValueAtTime(.0001,n+7);
+o.connect(gn);gn.connect(master);o.start(n);o.stop(n+7.2)})}
+bowlT=setTimeout(bowl,6500)}
+function hit(){const n=AC.currentTime,o=AC.createOscillator(),gn=AC.createGain();o.type=scale<200?'sawtooth':'sine';o.frequency.setValueAtTime(scale<200?140:260,n);o.frequency.exponentialRampToValueAtTime(scale<200?50:200,n+.6);
+gn.gain.setValueAtTime(scale<200?.25:.12,n);gn.gain.exponentialRampToValueAtTime(.0001,n+scale<200?.7:2);o.connect(gn);gn.connect(master);o.start(n);o.stop(n+2.1)}
+$('#snd').onclick=async()=>{try{if(!AC)initAudio();await AC.resume();audioOn=!audioOn;
+master.gain.setTargetAtTime(audioOn?.28:0,AC.currentTime,.4);clearTimeout(bowlT);
+if(audioOn){updAudio();bowlT=setTimeout(bowl,1200)}
+$('#snd').textContent=audioOn?'🔇 အသံလှိုင်း ပိတ်ရန်':'🔊 အသံလှိုင်း ဖွင့်ရန်'}catch(e){say('ဤဘရောက်ဇာတွင် အသံမဖွင့်နိုင်ပါ။')}};
+// 3D scene
+const POSE=[{sp:.6,hd:.35,sz:.3,sx:-1,el:-1.9,kn:.55,lev:0},{sp:.22,hd:.1,sz:.55,sx:-.35,el:-1,kn:.12,lev:0},{sp:0,hd:0,sz:.18,sx:0,el:-.2,kn:0,lev:0},{sp:-.12,hd:-.12,sz:1.25,sx:-.1,el:-.15,kn:0,lev:0},{sp:-.2,hd:-.28,sz:2.6,sx:-.05,el:-.1,kn:0,lev:.35}];
+Object.assign(cur,POSE[0]);
+let yaw=0,drag=false,lx=0;
+const ren=new THREE.WebGLRenderer({canvas:cv,antialias:true});ren.setClearColor(0x070913);
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(40,1,.1,60);
+function resize(){W=innerWidth;H=innerHeight;const sm=W<700;ren.setPixelRatio(Math.min(devicePixelRatio||1,2));ren.setSize(W,H,false);cam.aspect=W/H;
+if(!cam.userData.i){cam.userData.i=1;cam.position.set(0,1.2,sm?8.6:6.8)}domeS=sm?.7:1;cam.setViewOffset(W,H,0,H*(sm?.02:.07),W,H);cam.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();
+const ctl=new THREE.OrbitControls(cam,cv);ctl.target.set(0,1.05,0);ctl.enableDamping=true;ctl.dampingFactor=.07;ctl.minDistance=1.8;ctl.maxDistance=14;ctl.maxPolarAngle=Math.PI*.55;ctl.rotateSpeed=.7;ctl.update();
+
+const tex=fn=>{const c=document.createElement('canvas');c.width=c.height=512;fn(c.getContext('2d'));return new THREE.CanvasTexture(c)};
+const glow=tex(x=>{const q=x.createRadialGradient(256,256,0,256,256,256);q.addColorStop(0,'rgba(255,255,255,1)');q.addColorStop(.35,'rgba(255,255,255,.35)');q.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=q;x.fillRect(0,0,512,512)});
+const mandT=tex(x=>{x.translate(256,256);x.strokeStyle='#fff';x.lineWidth=2.5;for(let i=0;i<6;i++){const r=28+i*32,n=i%2?12:8;x.beginPath();for(let a=0;a<=120;a++){const th=a/120*6.283,rr=r*(1+.14*Math.cos(n*th)),X=Math.cos(th)*rr,Y=Math.sin(th)*rr;a?x.lineTo(X,Y):x.moveTo(X,Y)}x.stroke()}});
+const AD=THREE.AdditiveBlending,add=o=>({transparent:true,blending:AD,depthWrite:false,side:THREE.DoubleSide,...o});
+scene.add(new THREE.AmbientLight(0x6670aa,.6));
+const key=new THREE.PointLight(0xffffff,1.1,20);key.position.set(2,2.5,3);scene.add(key);
+const fill=new THREE.PointLight(0xffffff,1.5,12);fill.position.set(0,1.2,1.6);scene.add(fill);
+const world=new THREE.Group();scene.add(world);
+const mat=new THREE.MeshStandardMaterial({color:0xb4b9d8,roughness:.5,metalness:.15,emissive:new THREE.Color(0xff4433),emissiveIntensity:.5});
+const U={uBend:{value:0},rim:{value:1},rc:{value:new THREE.Color(1,1,1)}};
+mat.onBeforeCompile=sh=>{sh.uniforms.uBend=U.uBend;sh.uniforms.uRim=U.rim;sh.uniforms.uRc=U.rc;sh.fragmentShader='uniform float uRim;uniform vec3 uRc;\n'+sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nfloat rimF=pow(1.0-saturate(dot(normalize(normal),normalize(vViewPosition))),2.5);totalEmissiveRadiance+=uRc*rimF*uRim;');sh.vertexShader='uniform float uBend;\n'+sh.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position;float dy=transformed.y-1.0;float a=uBend*clamp(dy/.9,0.,1.);float cs=cos(a),sn=sin(a);transformed.y=1.0+(dy*cs-transformed.z*sn);transformed.z=dy*sn+transformed.z*cs;')};
+const MT={"meta": [{"nv": 44950, "nt": 83480}, {"nv": 921, "nt": 1836}, {"nv": 3024, "nt": 4888}, {"nv": 908, "nt": 1810}, {"nv": 3015, "nt": 4894}], "pR": [0.16150709342803765, 1.615929690993052, -0.08752672437802911], "eR": [0.2606081181222468, 1.281408740745855, -0.07596069722688538], "pL": [-0.16163848452936536, 1.6153401131580942, -0.08776715987091162], "eL": [-0.26084390058721213, 1.28137286649998, -0.07606360378600525]};
+const mat2=new THREE.MeshStandardMaterial({color:0xb4b9d8,roughness:.5,metalness:.15,emissive:new THREE.Color(0xff4433),emissiveIntensity:.5});
+mat2.onBeforeCompile=sh=>{sh.uniforms.uRim=U.rim;sh.uniforms.uRc=U.rc;sh.fragmentShader='uniform float uRim;uniform vec3 uRc;\n'+sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nfloat rimF=pow(1.0-saturate(dot(normalize(normal),normalize(vViewPosition))),2.5);totalEmissiveRadiance+=uRc*rimF*uRim;')};
+const fig=new THREE.Group();world.add(fig);
+const bu=(t=>{const b=atob(t),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer})(BL);
+let off=0;const gs=MT.meta.map(m=>{const g=new THREE.BufferGeometry(),n=m.nv*3;
+g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(bu,off,n),3));off+=n*4;
+g.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(bu,off,n),3));off+=n*4;
+g.setIndex(new THREE.BufferAttribute(new Uint32Array(bu,off,m.nt*3),1));off+=m.nt*12;return g});
+fig.add(new THREE.Mesh(gs[0],mat));
+const armRoot=new THREE.Group();armRoot.position.set(0,1,0);fig.add(armRoot);const SY=MT.pR[1]-1;
+const arms=[[1,1,MT.pR,MT.eR],[-1,3,MT.pL,MT.eL]].map(([s,k,S,E])=>{const u=new THREE.Group();u.position.set(S[0],S[1]-1,S[2]);armRoot.add(u);
+u.add(new THREE.Mesh(gs[k],mat2));const f=new THREE.Group();f.position.set(E[0]-S[0],E[1]-S[1],E[2]-S[2]);u.add(f);f.add(new THREE.Mesh(gs[k+1],mat2));return{s,u,f}});
+const floorM=new THREE.MeshBasicMaterial(add({map:mandT})),floor=new THREE.Mesh(new THREE.PlaneGeometry(5,5),floorM);floor.rotation.x=-Math.PI/2;floor.position.y=.01;world.add(floor);
+const haloM=new THREE.MeshBasicMaterial(add({map:mandT})),halo=new THREE.Mesh(new THREE.PlaneGeometry(3.4,3.4),haloM);halo.position.set(0,1.6,-.7);scene.add(halo);
+const spr=new THREE.Sprite(new THREE.SpriteMaterial(add({map:glow})));spr.position.set(0,1.2,-.4);scene.add(spr);
+const ringM=new THREE.MeshBasicMaterial(add({color:0xff4433})),ring=new THREE.Mesh(new THREE.RingGeometry(.96,1,80),ringM);ring.rotation.x=-Math.PI/2;ring.position.y=.03;scene.add(ring);
+const larr=new Float32Array(336),lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.BufferAttribute(larr,3));
+const bolts=new THREE.LineSegments(lg,new THREE.LineBasicMaterial(add({color:0xff4433})));bolts.visible=false;world.add(bolts);
+const NP=520,PD=[],pp=new Float32Array(NP*3),pc=new Float32Array(NP*3),pgm=new THREE.BufferGeometry();
+for(let i=0;i<NP;i++)PD.push({a:Math.random()*6.283,r:Math.random(),s:(Math.random()-.5)*2,y:Math.random()*2.5,ph:Math.random()*6.283});
+pgm.setAttribute('position',new THREE.BufferAttribute(pp,3));pgm.setAttribute('color',new THREE.BufferAttribute(pc,3));
+world.add(new THREE.Points(pgm,new THREE.PointsMaterial(add({size:.09,map:glow,vertexColors:true}))));
+scene.fog=new THREE.FogExp2(0x070913,.035);
+const beamT=tex(x=>{const q=x.createLinearGradient(0,0,0,512);q.addColorStop(0,'rgba(255,255,255,.9)');q.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=q;x.fillRect(0,0,512,512)});
+const beamM=new THREE.MeshBasicMaterial(add({map:beamT,fog:false})),beam=new THREE.Mesh(new THREE.CylinderGeometry(.5,1.7,6,40,1,true),beamM);beam.position.set(0,3.2,0);scene.add(beam);
+const fg=new THREE.Mesh(new THREE.PlaneGeometry(4.4,4.4),new THREE.MeshBasicMaterial(add({map:glow,fog:false})));fg.rotation.x=-Math.PI/2;fg.position.y=.005;scene.add(fg);
+const heart=new THREE.Sprite(new THREE.SpriteMaterial(add({map:glow,fog:false})));heart.position.set(0,1.42,.12);scene.add(heart);
+const back=new THREE.PointLight(0xffffff,1.5,14);back.position.set(0,1.8,-2.2);scene.add(back);
+const st=new Float32Array(900);for(let i=0;i<300;i++){const r=18+Math.random()*14,a=Math.random()*6.283,b=Math.acos(2*Math.random()-1);st[i*3]=r*Math.sin(b)*Math.cos(a);st[i*3+1]=Math.abs(r*Math.cos(b))*.8+1;st[i*3+2]=r*Math.sin(b)*Math.sin(a)}
+const sg2=new THREE.BufferGeometry();sg2.setAttribute('position',new THREE.BufferAttribute(st,3));
+const stars=new THREE.Points(sg2,new THREE.PointsMaterial(add({size:.22,map:glow,color:0x9aa6ff,fog:false})));scene.add(stars);
+const domeM=new THREE.LineBasicMaterial(add({color:0xffffff,fog:false})),dome=new THREE.LineSegments(new THREE.WireframeGeometry(new THREE.IcosahedronGeometry(2,2)),domeM);dome.position.y=1.1;scene.add(dome);
+const scp=$('#scope'),sgx=scp.getContext('2d');
+function drawScope(){const w=scp.width,h=scp.height;sgx.clearRect(0,0,w,h);sgx.beginPath();for(let x=0;x<=w;x+=2){let b=Math.sin(x/w*cur.freq*5.5+time*cur.speed*2);b=b*(1-cur.sharp)+cur.sharp*Math.sign(b)*Math.pow(Math.abs(b),.3);const y=h/2+b*h*.36*(.5+cur.amp*3)+(Math.random()-.5)*cur.chaos*h*.35;x?sgx.lineTo(x,y):sgx.moveTo(x,y)}sgx.strokeStyle='hsl('+cur.h1+','+cur.s1+'%,'+cur.l1+'%)';sgx.lineWidth=2;sgx.shadowBlur=8;sgx.shadowColor=sgx.strokeStyle;sgx.stroke()}
+const intro=$('#intro');let started=false;
+$('#go').onclick=()=>{try{if(!AC)initAudio();AC.resume()}catch(e){}
+intro.classList.add('hide');document.body.classList.remove('intro');
+if(!started){started=true;meditating=false;tgt=70;rate=.7;$('#go').textContent='▶ ဆက်လက်စမ်းသပ်မည်'}};
+$('#info').onclick=()=>{intro.classList.remove('hide');document.body.classList.add('intro')};
+const C1=new THREE.Color(),C2=new THREE.Color();
+function frame(ts){
+const dt=Math.min(.05,(ts-last)/1000||.016);last=ts;time+=dt;
+if(!holding||meditating){scale+=(tgt-scale)*(1-Math.exp(-dt*rate));if(Math.abs(tgt-scale)<.3){scale=tgt;if(meditating){meditating=false;resetMed();say('မေတ္တာပွားခြင်းကြောင့် စိတ်နှလုံး ပိုမိုကြည်လင်လာသည်။')}}}
+if(!holding)sl.value=Math.round(scale);
+const lv=levelOf(scale);if(lv!==curLv)setLevel(lv);
+const sc=Math.round(scale);if(sc!==lastNum){lastNum=sc;$('#num').textContent=my(sc)}
+const T={...flat(L[lv]),...POSE[lv]},k=1-Math.exp(-dt*2.2);for(const q in T)cur[q]+=(T[q]-cur[q])*k;
+shock=Math.max(0,shock-dt*.45);
+const resil=Math.min(1,Math.max(0,(scale-150)/350)),low=shock*(1-resil),rm=low*.9,aura=Math.min(1,cur.aura+(meditating?.25:0)+resil*shock*.3);
+if(AC&&audioOn&&time-lastAud>.12){lastAud=time;updAudio()}
+C1.setHSL(cur.h1*(1-rm)/360,cur.s1/100,cur.l1*(1-.25*rm)/100);C2.setHSL(cur.h2*(1-rm)/360,cur.s2/100,cur.l2*(1-.25*rm)/100);
+mat.emissive.copy(C1);mat2.emissive.copy(C1);mat.emissiveIntensity=mat2.emissiveIntensity=.3+aura*.5+low*.4;
+beamM.color.copy(C2);beamM.opacity=Math.max(0,aura-.15)*.45;beam.rotation.y=time*.1;
+fg.material.color.copy(C1);fg.material.opacity=.3+aura*.4+low*.4;
+heart.material.color.copy(C2);heart.scale.setScalar((.5+aura*1.1)*(1+.12*Math.sin(time*2.2)));heart.material.opacity=.35+aura*.5;
+back.color.copy(C2);back.intensity=1.2+aura*2.2;U.rc.value.copy(C2);U.rim.value=.9+aura*1.8+low*1.5;stars.rotation.y=time*.01;
+drawScope();$('#m1').style.width=(Math.max(0,Math.min(1,(scale-50)/700))*(1-low)*100)+'%';$('#m2').style.width=(Math.min(1,cur.chaos*.8+shock*.5+cur.dual*.3)*100)+'%';$('#m3').style.width=(Math.min(1,aura)*100)+'%';
+$('#med').classList.toggle('on',meditating);$('#snd').classList.toggle('on',audioOn);key.color.copy(C2);fill.color.copy(C1);fill.intensity=1+aura*1.5+low*3;
+// pose
+const P=cur,tr=cur.chaos*.012+low*.05,t=time;
+fig.position.set((Math.random()-.5)*tr*2,P.lev*(.6+.4*Math.sin(t*1.2))-P.kn*.1,(Math.random()-.5)*tr);
+U.uBend.value=P.sp+cur.dual*.14*Math.sin(t*2.2)+.015*Math.sin(t*1.4);
+fig.rotation.z=(Math.random()-.5)*tr*3;
+armRoot.rotation.x=U.uBend.value*Math.min(SY/.9,1);arms.forEach(a=>{a.u.rotation.z=a.s*(P.sz+cur.dual*.12*Math.sin(t*2.2+a.s*2));a.u.rotation.x=P.sx;a.f.rotation.x=P.el});
+const bs=1+(meditating?.03:.008)*Math.sin(t*1.3);fig.scale.set(bs*(1-.05*P.kn),bs*(1-.12*P.kn),bs);
+scene.position.x=(Math.random()-.5)*low*.15;
+// energy field
+domeM.color.copy(C2);domeM.opacity=.08+aura*.3+cur.mand*.12+low*.25;dome.rotation.y=t*.04;dome.rotation.x=t*.015;dome.scale.setScalar(domeS*(1+low*.05*Math.sin(t*40)+.012*Math.sin(t*1.3)));
+spr.material.color.copy(C2);spr.scale.setScalar((2.6+aura*4.2)*(1+.04*Math.sin(t*1.3)*(meditating?2:1)));spr.material.opacity=.25+aura*.5+(meditating?.2:0);
+haloM.color.copy(C1);haloM.opacity=cur.mand*.55;halo.rotation.z=-t*.12;
+floorM.color.copy(C2);floorM.opacity=.08+cur.mand*.6;floor.rotation.z=t*.2;
+ring.visible=shock>.01;if(ring.visible){ring.scale.setScalar(Math.max(.01,6*shock));ringM.color.setRGB(1,.25+.6*resil,.2+.2*resil);ringM.opacity=shock*.9}
+bolts.visible=low>.12;if(bolts.visible){let q=0;for(let l=0;l<8;l++){let x=0,y=1.15,z=0;const a=l*.785+Math.random()*.5;for(let s=0;s<7;s++){const nx=x+Math.cos(a)*.18+(Math.random()-.5)*.25,ny=y+(Math.random()-.5)*.35,nz=z+Math.sin(a)*.18+(Math.random()-.5)*.25;larr[q++]=x;larr[q++]=y;larr[q++]=z;larr[q++]=nx;larr[q++]=ny;larr[q++]=nz;x=nx;y=ny;z=nz}}lg.attributes.position.needsUpdate=true}
+// particles
+const up=dt*(.04+(1-cur.chaos)*.22*cur.rad);
+for(let i=0;i<NP;i++){const p=PD[i],a=p.a+t*p.s*cur.speed*.5;let r=(.3+.8*p.r)*(.55+cur.rad*.9);
+r*=1+.3*cur.dual*Math.sin(t*2.2+p.ph*3)+low*.8*(Math.random()-.3);p.y+=up;if(p.y>2.5)p.y=0;
+const j=cur.chaos*.12*(1+low*3),c=i%2?C2:C1;
+pp[i*3]=Math.cos(a)*r+(Math.random()-.5)*j;pp[i*3+1]=p.y+(Math.random()-.5)*j;pp[i*3+2]=Math.sin(a)*r+(Math.random()-.5)*j;
+pc[i*3]=c.r;pc[i*3+1]=c.g;pc[i*3+2]=c.b}
+pgm.attributes.position.needsUpdate=true;pgm.attributes.color.needsUpdate=true;
+ctl.update();ren.render(scene,cam);requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+</script>
+<script>if("serviceWorker"in navigator&&location.protocol.indexOf("http")==0)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</body>
+</html>
